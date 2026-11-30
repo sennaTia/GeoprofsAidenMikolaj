@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -30,6 +30,19 @@ interface DashboardProps {
     recenteAanvragen: Aanvraag[];
 }
 
+interface AuthUser {
+    role?: string;
+    rol?: string;
+    is_manager?: boolean;
+}
+
+interface PagePropsWithAuth {
+    [key: string]: unknown;
+    auth?: {
+        user?: AuthUser | null;
+    };
+}
+
 const statussen = {
     goedgekeurd: { label: 'Goedgekeurd', className: 'bg-green-100 text-green-700' },
     in_behandeling: { label: 'In afwachting', className: 'bg-amber-100 text-amber-700' },
@@ -55,6 +68,11 @@ function SaldoKaart({ titel, waarde, toelichting }: { titel: string; waarde: str
 }
 
 export default function Dashboard({ jaar, totaal, opgenomen, resterend, inBehandeling, aantalOpenstaand, recenteAanvragen }: DashboardProps) {
+    const { props } = usePage<PagePropsWithAuth>();
+    const user = props.auth?.user;
+    const rolWaarde = (user?.role ?? user?.rol ?? '').toLowerCase();
+    const isManager = Boolean(user?.is_manager) || rolWaarde.includes('manager');
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
@@ -70,6 +88,12 @@ export default function Dashboard({ jaar, totaal, opgenomen, resterend, inBehand
                         <Button asChild className="bg-blue-600 text-white hover:bg-blue-700">
                             <Link href="/verlof-aanvragen">Verlof aanvragen</Link>
                         </Button>
+
+                        {isManager && (
+                            <Button asChild variant="outline">
+                                <Link href="/verlof-goedkeuren">Verlof goedkeuren</Link>
+                            </Button>
+                        )}
 
                         <Button asChild variant="outline">
                             <Link href="/team-aanvragen">Teamoverzicht</Link>
