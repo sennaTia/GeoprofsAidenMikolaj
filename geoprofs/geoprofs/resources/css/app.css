@@ -238,3 +238,82 @@
     background-color: #713f12;
     color: #fef08a;
 }
+/* Onverwachte afwezigheid */
+
+.unexpected-absence-container {
+    max-width: 720px;
+}
+
+.unexpected-absence-description {
+    margin-top: 12px;
+    margin-bottom: 24px;
+    color: var(--muted-foreground);
+    font-size: 14px;
+}
+
+.unexpected-absence-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 24px;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.unexpected-absence-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.unexpected-absence-field label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.unexpected-absence-field input,
+.unexpected-absence-field textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: 14px;
+}
+
+.unexpected-absence-field input:focus,
+.unexpected-absence-field textarea:focus {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+
+.unexpected-absence-hint {
+    font-size: 12px;
+    color: var(--muted-foreground);
+}
+
+.unexpected-absence-error {
+    color: #dc2626;
+    font-size: 13px;
+}
+
+.unexpected-absence-button {
+    padding: 12px 20px;
+    border-radius: 8px;
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.unexpected-absence-button:hover {
+    opacity: 0.9;
+}
+
+.unexpected-absence-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

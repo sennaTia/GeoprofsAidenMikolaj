@@ -10,3 +10,5 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::call(fn () => (new AbsenceTransferController())->retryFailed())->everyFifteenMinutes();
+
+Schedule::command('absence:retry-notifications')->everyFiveMinutes();
