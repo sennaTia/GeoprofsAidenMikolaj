@@ -82,15 +82,33 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::post('/inloggen', function (Request $request) {
+    $credentials = $request->only('email', 'password');
 
-    if (Auth::attempt($request->only('email', 'password'))) {
-        $request->session()->regenerate();
-
-        return redirect()->route('dashboard');
+    if (! Auth::attempt($credentials)) {
+        return redirect('/login.html');
     }
 
-    return redirect('/login.html');
+    $user = Auth::user();
+    $normaliseer = static fn (string $value): string => preg_replace(
+        '/[\s_-]+/',
+        '-',
+        strtolower(trim($value))
+    ) ?? '';
 
+    $gekozenRol = $normaliseer((string) $request->input('rol', ''));
+    $gebruikersRol = $normaliseer((string) ($user?->role ?? $user?->rol ?? ''));
+
+    if ($gekozenRol !== '' && $gebruikersRol !== '' && $gekozenRol !== $gebruikersRol) {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/login.html');
+    }
+
+    $request->session()->regenerate();
+
+    return redirect()->route('dashboard');
 })->withoutMiddleware(ValidateCsrfToken::class);
 
 Route::middleware('auth')->prefix('procedure')->group(function () {
