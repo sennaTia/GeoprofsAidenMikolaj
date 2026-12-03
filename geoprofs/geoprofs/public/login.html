@@ -14,7 +14,7 @@
     <h1 class="titel">Verlof<span class="titel-accent">Portaal</span></h1>
     <p class="subtekst">Log in om je verlof te beheren en plannen</p>
 
-    <form id="loginForm" method="POST" action="/login">
+    <form id="loginForm" method="POST" action="/inloggen">
       <label for="rol" class="form-label">Rol</label>
       <select id="rol" name="rol" class="form-input">
         <option value="manager">Manager</option>
@@ -29,7 +29,7 @@
       <label for="wachtwoord" class="form-label">Wachtwoord</label>
       <input type="password" id="wachtwoord" name="password" class="form-input" placeholder="Wachtwoord" required>
 
-      <p id="foutmelding" style="color: #dc2626; font-size: 14px; margin-top: 8px;"></p>
+      <p id="foutmelding" style="color: #dc2626; font-size: 14px; margin-top: 8px; font-weight: 500;"></p>
 
       <a href="#" class="wachtwoord-vergeten">Wachtwoord vergeten?</a>
 
@@ -43,13 +43,16 @@
   </div>
 
   <script>
-    // Optionele lokale testaccounts (pas wachtwoord aan indien nodig)
-    const testAccounts = [
-      { email: 'manager@geoprofs.test', password: 'password', rol: 'manager' },
-      { email: 'officemanager@geoprofs.test', password: 'password', rol: 'office-manager' },
-      { email: 'werkgever@geoprofs.test', password: 'password', rol: 'werkgever' },
-      { email: 'werknemer@geoprofs.test', password: 'password', rol: 'werknemer' }
-    ];
+    const form = document.getElementById('loginForm');
+    const foutmelding = document.getElementById('foutmelding');
+
+    const rolPerEmail = {
+      'manager@geoprofs.test': 'manager',
+      'officemanager@geoprofs.test': 'office-manager',
+      'werkgever@geoprofs.test': 'werkgever',
+      'werknemer@geoprofs.test': 'werknemer',
+      'test@geoprofs.test': 'werknemer'
+    };
 
     const normaliseerRol = (waarde) =>
       (waarde || '')
@@ -57,75 +60,17 @@
         .toLowerCase()
         .replace(/[\s_]+/g, '-');
 
-    const form = document.getElementById('loginForm');
-    const foutmelding = document.getElementById('foutmelding');
-
-    function getCsrfToken() {
-      const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
-      return match ? decodeURIComponent(match[1]) : '';
-    }
-
-    form.addEventListener('submit', async function (e) {
-      e.preventDefault();
+    form.addEventListener('submit', function (e) {
       foutmelding.textContent = '';
 
       const gekozenRol = normaliseerRol(document.getElementById('rol').value);
       const email = document.getElementById('email').value.trim().toLowerCase();
-      const password = document.getElementById('wachtwoord').value;
+      const bekendeRol = rolPerEmail[email];
 
-      try {
-        const res = await fetch('/login', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-XSRF-TOKEN': getCsrfToken()
-          },
-          credentials: 'same-origin',
-          body: JSON.stringify({ email, password, role: gekozenRol, rol: gekozenRol })
-        });
-
-        const data = await res.json().catch(() => ({}));
-
-        if (res.ok) {
-          const echteRol = normaliseerRol(data?.user?.role ?? data?.user?.rol ?? data?.role ?? data?.rol ?? '');
-          if (echteRol && echteRol !== gekozenRol) {
-            foutmelding.textContent = 'Je kunt niet inloggen met deze rol voor dit account.';
-            return;
-          }
-          window.location.href = data?.redirect || '/dashboard';
-          return;
-        }
-
-        if (res.status === 422 || res.status === 401 || res.status === 403) {
-          foutmelding.textContent =
-            data?.errors?.role?.[0] ||
-            data?.errors?.email?.[0] ||
-            data?.message ||
-            'Ongeldig e-mailadres of wachtwoord.';
-          return;
-        }
-      } catch (_) {
-        // Val terug op lokale testAccounts als /login niet als JSON-endpoint bereikbaar is
-      }
-
-      const account = testAccounts.find(
-        (u) => u.email.toLowerCase() === email && u.password === password
-      );
-
-      if (!account) {
-        foutmelding.textContent = 'Ongeldig e-mailadres of wachtwoord.';
-        return;
-      }
-
-      if (normaliseerRol(account.rol) !== gekozenRol) {
+      if (bekendeRol && normaliseerRol(bekendeRol) !== gekozenRol) {
+        e.preventDefault();
         foutmelding.textContent = 'Je kunt niet inloggen met deze rol voor dit account.';
-        return;
       }
-
-      localStorage.setItem('ingelogdeGebruiker', JSON.stringify(account));
-      window.location.href = '/dashboard';
     });
   </script>
 
