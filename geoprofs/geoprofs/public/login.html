@@ -29,11 +29,11 @@
       <label for="wachtwoord" class="form-label">Wachtwoord</label>
       <input type="password" id="wachtwoord" name="password" class="form-input" placeholder="Wachtwoord" required>
 
-      <p id="foutmelding" style="color: #dc2626; font-size: 14px; margin-top: 8px; font-weight: 500;"></p>
+      <p id="foutmelding" class="foutmelding"></p>
 
       <a href="#" class="wachtwoord-vergeten">Wachtwoord vergeten?</a>
 
-      <button type="submit" class="login-knop">Inloggen</button>
+      <button type="submit" id="loginKnop" class="login-knop">Inloggen</button>
     </form>
 
     <p class="footer-tekst">
@@ -42,9 +42,26 @@
 
   </div>
 
+  <div id="blokkadePopup" class="popup-backdrop" role="dialog" aria-modal="true" aria-labelledby="popupTitel">
+    <div class="popup-venster">
+      <h2 id="popupTitel" class="popup-titel">Te veel inlogpogingen</h2>
+      <p id="popupTekst" class="popup-tekst">Je hebt 5 keer een fout wachtwoord of ongeldige inlogpoging gedaan. Je bent 1 minuut geblokkeerd.</p>
+      <button type="button" id="sluitPopupKnop" class="popup-knop">Oké</button>
+    </div>
+  </div>
+
   <script>
+    const MAX_POGINGEN = 5;
+    const BLOKKADE_DUUR_MS = 60 * 1000;
+    const STORAGE_POGINGEN = 'verlof_login_pogingen';
+    const STORAGE_BLOKKADE_TOT = 'verlof_login_blokkade_tot';
+
     const form = document.getElementById('loginForm');
+    const loginKnop = document.getElementById('loginKnop');
     const foutmelding = document.getElementById('foutmelding');
+    const popup = document.getElementById('blokkadePopup');
+    const popupTekst = document.getElementById('popupTekst');
+    const sluitPopupKnop = document.getElementById('sluitPopupKnop');
 
     const rolPerEmail = {
       'manager@geoprofs.test': 'manager',
@@ -60,8 +77,66 @@
         .toLowerCase()
         .replace(/[\s_]+/g, '-');
 
+    function resterendeSeconden() {
+      const tot = Number(localStorage.getItem(STORAGE_BLOKKADE_TOT) || 0);
+      const rest = Math.ceil((tot - Date.now()) / 1000);
+      return rest > 0 ? rest : 0;
+    }
+
+    function toonBlokkadePopup(seconden) {
+      popupTekst.textContent = `Je hebt 5 keer een fout wachtwoord of ongeldige inlogpoging gedaan. Probeer het over ${seconden} seconden opnieuw.`;
+      popup.classList.add('actief');
+    }
+
+    function verwerkMisluktePoging(bericht) {
+      const huidigePogingen = Number(localStorage.getItem(STORAGE_POGINGEN) || 0) + 1;
+
+      if (huidigePogingen >= MAX_POGINGEN) {
+        const blokkadeTot = Date.now() + BLOKKADE_DUUR_MS;
+        localStorage.setItem(STORAGE_BLOKKADE_TOT, String(blokkadeTot));
+        localStorage.setItem(STORAGE_POGINGEN, '0');
+        updateBlokkadeStatus();
+        toonBlokkadePopup(60);
+        return;
+      }
+
+      localStorage.setItem(STORAGE_POGINGEN, String(huidigePogingen));
+      const over = MAX_POGINGEN - huidigePogingen;
+      foutmelding.textContent = `${bericht} (${over} ${over === 1 ? 'poging' : 'pogingen'} over voordat je 1 minuut wordt geblokkeerd.)`;
+    }
+
+    function updateBlokkadeStatus() {
+      const rest = resterendeSeconden();
+      if (rest > 0) {
+        loginKnop.disabled = true;
+        foutmelding.textContent = `Geblokkeerd wegens te veel foute inlogpogingen. Wacht nog ${rest}s.`;
+      } else {
+        loginKnop.disabled = false;
+        localStorage.removeItem(STORAGE_BLOKKADE_TOT);
+      }
+    }
+
+    sluitPopupKnop.addEventListener('click', () => {
+      popup.classList.remove('actief');
+    });
+
+    setInterval(updateBlokkadeStatus, 1000);
+    updateBlokkadeStatus();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('fout') === '1') {
+      verwerkMisluktePoging('Ongeldig e-mailadres, wachtwoord of rol.');
+    }
+
     form.addEventListener('submit', function (e) {
       foutmelding.textContent = '';
+
+      const rest = resterendeSeconden();
+      if (rest > 0) {
+        e.preventDefault();
+        toonBlokkadePopup(rest);
+        return;
+      }
 
       const gekozenRol = normaliseerRol(document.getElementById('rol').value);
       const email = document.getElementById('email').value.trim().toLowerCase();
@@ -69,8 +144,11 @@
 
       if (bekendeRol && normaliseerRol(bekendeRol) !== gekozenRol) {
         e.preventDefault();
-        foutmelding.textContent = 'Je kunt niet inloggen met deze rol voor dit account.';
+        verwerkMisluktePoging('Je kunt niet inloggen met deze rol voor dit account.');
+        return;
       }
+
+      localStorage.setItem(STORAGE_POGINGEN, '0');
     });
   </script>
 

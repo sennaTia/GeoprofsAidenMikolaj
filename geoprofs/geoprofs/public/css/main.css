@@ -97,3 +97,61 @@ body {
   text-decoration: none;
   font-weight: bold;
 }
+
+.foutmelding {
+  color: #dc2626;
+  font-size: 14px;
+  margin-top: 8px;
+  font-weight: 500;
+}
+
+.popup-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9999;
+}
+
+.popup-backdrop.actief {
+  display: flex;
+}
+
+.popup-venster {
+  background: #ffffff;
+  color: #111827;
+  max-width: 380px;
+  width: 100%;
+  border-radius: 10px;
+  padding: 22px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  text-align: center;
+}
+
+.popup-titel {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #dc2626;
+}
+
+.popup-tekst {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #374151;
+}
+
+.popup-knop {
+  padding: 9px 18px;
+  border: none;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
