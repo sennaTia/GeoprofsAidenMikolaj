@@ -2,7 +2,6 @@ import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
 
-
 const breadcrumbs: BreadcrumbItem[] = [
     {
         title: 'Manager notificaties',
@@ -16,6 +15,7 @@ type Notification = {
     message: string;
     employee_name: string;
     absence_date: string;
+    created_at: string;
     read_at: string | null;
 };
 
@@ -24,11 +24,12 @@ type Props = {
 };
 
 export default function ManagerNotificaties({ notifications }: Props) {
-        function markAsRead(id: string) {
+    function markAsRead(id: string) {
         router.patch(`/manager/notificaties/${id}/gelezen`, {}, {
             preserveScroll: true,
         });
     }
+
     const unreadCount = notifications.filter(
         (notification) => notification.read_at === null
     ).length;
@@ -38,8 +39,6 @@ export default function ManagerNotificaties({ notifications }: Props) {
             <Head title="Manager notificaties" />
 
             <div className="flex flex-col gap-6 p-4 md:p-6">
-
-                {/* Titel */}
                 <div>
                     <h1 className="text-2xl font-semibold">
                         Meldingen van afwezigheid
@@ -51,9 +50,7 @@ export default function ManagerNotificaties({ notifications }: Props) {
                     </p>
                 </div>
 
-                {/* Overzicht */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-
                     <div className="rounded-xl border bg-card p-6">
                         <p className="text-sm text-muted-foreground">
                             Totaal meldingen
@@ -73,31 +70,22 @@ export default function ManagerNotificaties({ notifications }: Props) {
                             {unreadCount}
                         </p>
                     </div>
-
                 </div>
 
-                {/* Notificaties */}
                 <div className="flex flex-col gap-4">
-
                     {notifications.length === 0 ? (
-
                         <div className="rounded-xl border bg-card p-6">
                             <p className="text-muted-foreground">
                                 Er zijn momenteel geen meldingen.
                             </p>
                         </div>
-
                     ) : (
-
                         notifications.map((notification) => (
-
                             <div
                                 key={notification.id}
                                 className="rounded-xl border bg-card p-6 shadow-sm"
                             >
-
                                 <div className="flex items-center justify-between gap-4">
-
                                     <h2 className="text-lg font-semibold">
                                         {notification.title}
                                     </h2>
@@ -113,15 +101,16 @@ export default function ManagerNotificaties({ notifications }: Props) {
                                             ? 'Ongelezen'
                                             : 'Gelezen'}
                                     </span>
-{notification.read_at === null && (
-    <button
-        type="button"
-        onClick={() => markAsRead(notification.id)}
-        className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
-    >
-        ✓ Markeer als gelezen
-    </button>
-)}
+
+                                    {notification.read_at === null && (
+                                        <button
+                                            type="button"
+                                            onClick={() => markAsRead(notification.id)}
+                                            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+                                        >
+                                            Markeer als gelezen
+                                        </button>
+                                    )}
                                 </div>
 
                                 <p className="mt-3 text-sm text-muted-foreground">
@@ -129,7 +118,6 @@ export default function ManagerNotificaties({ notifications }: Props) {
                                 </p>
 
                                 <div className="mt-4 space-y-2 text-sm">
-
                                     <p>
                                         <strong>Medewerker:</strong>{' '}
                                         {notification.employee_name}
@@ -143,16 +131,22 @@ export default function ManagerNotificaties({ notifications }: Props) {
                                             .join('-')}
                                     </p>
 
+                                    <p>
+                                        <strong>Melding ontvangen:</strong>{' '}
+                                        {notification.created_at}
+                                    </p>
+
+                                    {notification.read_at !== null && (
+                                        <p>
+                                            <strong>Gelezen op:</strong>{' '}
+                                            {notification.read_at}
+                                        </p>
+                                    )}
                                 </div>
-
                             </div>
-
                         ))
-
                     )}
-
                 </div>
-
             </div>
         </AppLayout>
     );
