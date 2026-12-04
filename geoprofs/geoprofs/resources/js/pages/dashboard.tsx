@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -40,6 +40,19 @@ interface DashboardProps {
     isManager: boolean;
     managerNotifications: ManagerNotification[];
     unreadNotificationCount: number;
+}
+
+interface AuthUser {
+    role?: string;
+    rol?: string;
+    is_manager?: boolean;
+}
+
+interface PagePropsWithAuth {
+    [key: string]: unknown;
+    auth?: {
+        user?: AuthUser | null;
+    };
 }
 
 const statussen = {
@@ -95,6 +108,7 @@ function SaldoKaart({
     );
 }
 
+feature/ongeoorloofde-afwezigheid
 export default function Dashboard({
     jaar,
     totaal,
@@ -107,6 +121,11 @@ export default function Dashboard({
     managerNotifications,
     unreadNotificationCount,
 }: DashboardProps) {
+    const { props } = usePage<PagePropsWithAuth>();
+    const user = props.auth?.user;
+    const rolWaarde = (user?.role ?? user?.rol ?? '').toLowerCase();
+    const isManagerViaAuth = Boolean(user?.is_manager) || rolWaarde.includes('manager');
+dev
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
@@ -134,6 +153,12 @@ export default function Dashboard({
                                 Verlof aanvragen
                             </Link>
                         </Button>
+
+                        {isManager && (
+                            <Button asChild variant="outline">
+                                <Link href="/verlof-goedkeuren">Verlof goedkeuren</Link>
+                            </Button>
+                        )}
 
                         <Button asChild variant="outline">
                             <Link href="/team-aanvragen">

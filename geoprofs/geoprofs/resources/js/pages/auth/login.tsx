@@ -10,11 +10,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/auth-layout';
 
-interface LoginForm {
+declare function route(name: string, params?: unknown): string;
+
+type LoginForm = {
     email: string;
     password: string;
+    role: string;
     remember: boolean;
-}
+};
 
 interface LoginProps {
     status?: string;
@@ -25,6 +28,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
     const { data, setData, post, processing, errors, reset, clearErrors } = useForm<LoginForm>({
         email: '',
         password: '',
+        role: 'manager',
         remember: false,
     });
 
@@ -38,7 +42,8 @@ export default function Login({ status, canResetPassword }: LoginProps) {
         post(route('login'), {
             onError: (formErrors) => {
                 setPopupMessage(
-                    formErrors.email ||
+                    formErrors.role ||
+                        formErrors.email ||
                         formErrors.password ||
                         'Verkeerd e-mailadres of fout wachtwoord. Probeer het opnieuw.',
                 );
@@ -59,6 +64,23 @@ export default function Login({ status, canResetPassword }: LoginProps) {
 
             <form className="flex flex-col gap-6" onSubmit={submit}>
                 <div className="grid gap-6">
+                    <div className="grid gap-2">
+                        <Label htmlFor="role">Rol</Label>
+                        <select
+                            id="role"
+                            name="role"
+                            value={data.role}
+                            onChange={(e) => setData('role', e.target.value)}
+                            className="border-input bg-background rounded-md border px-3 py-2 text-sm"
+                        >
+                            <option value="manager">Manager</option>
+                            <option value="office-manager">Office manager</option>
+                            <option value="werkgever">Werkgever</option>
+                            <option value="werknemer">Werknemer</option>
+                        </select>
+                        <InputError message={errors.role} />
+                    </div>
+
                     <div className="grid gap-2">
                         <Label htmlFor="email">Email address</Label>
                         <Input
@@ -98,7 +120,13 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                     </div>
 
                     <div className="flex items-center space-x-3">
-                        <Checkbox id="remember" name="remember" tabIndex={3} />
+                        <Checkbox
+                            id="remember"
+                            name="remember"
+                            tabIndex={3}
+                            checked={data.remember}
+                            onCheckedChange={(checked) => setData('remember', checked === true)}
+                        />
                         <Label htmlFor="remember">Remember me</Label>
                     </div>
 

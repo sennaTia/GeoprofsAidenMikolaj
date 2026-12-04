@@ -26,7 +26,18 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/mijn-aanvragen', [LeaveRequestController::class, 'myRequests']);
 
     Route::get('/team-aanvragen', [LeaveRequestController::class, 'teamRequests'])->name('team-aanvragen');
-    
+
+    Route::get('/verlof-goedkeuren', function () {
+        $modelClass = \App\Models\LeaveRequest::class;
+        $aanvragen = class_exists($modelClass)
+            ? $modelClass::with('user')->latest()->get()
+            : collect();
+
+        return Inertia::render('verlof-goedkeuren', [
+            'aanvragen' => $aanvragen,
+        ]);
+    })->name('verlof-goedkeuren');
+
     Route::get('/kalender', function () {
         return Inertia::render('kalender');
     });
@@ -34,7 +45,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/hulp', function () {
         return Inertia::render('hulp');
     });
-
 
     Route::get('/verlof-aanvragen', function () {
         return Inertia::render('verlof-aanvragen');
@@ -72,15 +82,33 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::post('/inloggen', function (Request $request) {
+    $credentials = $request->only('email', 'password');
 
-    if (Auth::attempt($request->only('email', 'password'))) {
-        $request->session()->regenerate();
-
-        return redirect()->route('dashboard');
+    if (! Auth::attempt($credentials)) {
+        return redirect('/login.html');
     }
 
-    return redirect('/login.html');
+    $user = Auth::user();
+    $normaliseer = static fn (string $value): string => preg_replace(
+        '/[\s_-]+/',
+        '-',
+        strtolower(trim($value))
+    ) ?? '';
 
+    $gekozenRol = $normaliseer((string) $request->input('rol', ''));
+    $gebruikersRol = $normaliseer((string) ($user?->role ?? $user?->rol ?? ''));
+
+    if ($gekozenRol !== '' && $gebruikersRol !== '' && $gekozenRol !== $gebruikersRol) {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/login.html');
+    }
+
+    $request->session()->regenerate();
+
+    return redirect()->route('dashboard');
 })->withoutMiddleware(ValidateCsrfToken::class);
 
 Route::middleware('auth')->prefix('procedure')->group(function () {
@@ -101,7 +129,7 @@ require __DIR__ . '/auth.php';
 Route::get('/afwezigheid-inzien', [LeaveRequestController::class, 'absenceOverview'])
     ->middleware('auth')
     ->name('afwezigheid.inzien');
-    
+
 Route::get('/leave-requests/{leaveRequest}/staffing', [LeaveRequestController::class, 'staffing'])->name('leave-requests.staffing');
 Route::get('/staffing-plans', [StaffingPlanController::class, 'index'])->name('staffing-plans.index');
 Route::post('/staffing-plans', [StaffingPlanController::class, 'store'])->name('staffing-plans.store');
