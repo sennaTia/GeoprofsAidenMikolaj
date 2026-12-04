@@ -62,6 +62,8 @@
     const popup = document.getElementById('blokkadePopup');
     const popupTekst = document.getElementById('popupTekst');
     const sluitPopupKnop = document.getElementById('sluitPopupKnop');
+    const rolVeld = document.getElementById('rol');
+    const emailVeld = document.getElementById('email');
 
     const rolPerEmail = {
       'manager@geoprofs.test': 'manager',
@@ -116,6 +118,12 @@
       }
     }
 
+    // Vul eerder gekozen rol en e-mailadres automatisch weer in
+    const opgeslagenRol = sessionStorage.getItem('verlof_laatste_rol');
+    const opgeslagenEmail = sessionStorage.getItem('verlof_laatste_email');
+    if (opgeslagenRol) rolVeld.value = opgeslagenRol;
+    if (opgeslagenEmail) emailVeld.value = opgeslagenEmail;
+
     sluitPopupKnop.addEventListener('click', () => {
       popup.classList.remove('actief');
     });
@@ -126,6 +134,7 @@
     const params = new URLSearchParams(window.location.search);
     if (params.get('fout') === '1') {
       verwerkMisluktePoging('Ongeldig e-mailadres, wachtwoord of rol.');
+      window.history.replaceState({}, '', '/login.html');
     }
 
     form.addEventListener('submit', function (e) {
@@ -138,17 +147,17 @@
         return;
       }
 
-      const gekozenRol = normaliseerRol(document.getElementById('rol').value);
-      const email = document.getElementById('email').value.trim().toLowerCase();
-      const bekendeRol = rolPerEmail[email];
+      const gekozenRol = normaliseerRol(rolVeld.value);
+      const email = emailVeld.value.trim().toLowerCase();
 
+      sessionStorage.setItem('verlof_laatste_rol', rolVeld.value);
+      sessionStorage.setItem('verlof_laatste_email', email);
+
+      const bekendeRol = rolPerEmail[email];
       if (bekendeRol && normaliseerRol(bekendeRol) !== gekozenRol) {
         e.preventDefault();
         verwerkMisluktePoging('Je kunt niet inloggen met deze rol voor dit account.');
-        return;
       }
-
-      localStorage.setItem(STORAGE_POGINGEN, '0');
     });
   </script>
 
