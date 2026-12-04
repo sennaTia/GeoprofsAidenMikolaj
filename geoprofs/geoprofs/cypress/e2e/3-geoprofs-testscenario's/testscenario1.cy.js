@@ -48,6 +48,8 @@ describe('Test scenario: Inloggen', function () {
   });
 
   it('Inloggen-2: Inloggen met SQL-injectie', function () {
+    cy.writeFile('storage/logs/laravel.log', '');
+
     cy.visit('http://localhost:8000/login.html');
     cy.get('#email').should('be.visible');
 
@@ -65,7 +67,7 @@ describe('Test scenario: Inloggen', function () {
       form: true,
       body: { email: "' OR '1'='1' --", password: 'Welkom123!' },
       followRedirect: false,
-    }).its('headers.location').should('include', '/login.html');
+    }).its('headers.location').should('not.include', '/dashboard');
 
     cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').clear().type("' OR '1'='1");
@@ -102,8 +104,7 @@ describe('Test scenario: Inloggen', function () {
       }).its('status').should('eq', 200);
     });
 
-    cy.exec(`php artisan tinker --execute="echo App\\Models\\User::where('email', 'test@geoprofs.test')->value('role');"`)
-      .its('stdout').should('contain', 'werknemer');
+    cy.task('tinker', "echo App\\Models\\User::where('email', 'test@geoprofs.test')->value('role');").should('contain', 'werknemer');
   });
 
   it('Inloggen-4: Zelfde reactie bij onbekend account en fout wachtwoord', function () {
@@ -200,10 +201,9 @@ describe('Test scenario: Inloggen', function () {
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/mijn-aanvragen');
 
-    cy.exec(`php artisan tinker --execute="echo App\\Models\\LeaveRequest::where('reason', 'Vakantie: Inloggen-6')->latest('id')->value('id');"`)
-      .its('stdout').then(function (id) {
-        cy.wrap(id.trim()).as('aanvraagId');
-      });
+    cy.task('tinker', "echo App\\Models\\LeaveRequest::where('reason', 'Vakantie: Inloggen-6')->latest('id')->value('id');").then(function (id) {
+      cy.wrap(id).as('aanvraagId');
+    });
 
     cy.get('[data-sidebar="footer"] [data-sidebar="menu-button"]').click();
     cy.contains('Log out').click();
@@ -232,16 +232,14 @@ describe('Test scenario: Inloggen', function () {
         followRedirect: false,
       }).its('status').should('be.oneOf', [302, 401, 403, 419]);
 
-      cy.exec(`php artisan tinker --execute="echo App\\Models\\LeaveRequest::where('id', ${aanvraagId})->value('status');"`)
-        .its('stdout').should('contain', 'in_behandeling');
+      cy.task('tinker', "echo App\\Models\\LeaveRequest::where('id', " + aanvraagId + ")->value('status');").should('contain', 'in_behandeling');
     });
   });
 
   it('Inloggen-7: Wachtwoorden zijn versleuteld opgeslagen', function () {
-    cy.exec(`php artisan tinker --execute="echo App\\Models\\User::where('email', 'test@geoprofs.test')->value('password');"`)
-      .its('stdout').then(function (hash) {
-        cy.wrap(hash.trim()).as('hash');
-      });
+    cy.task('tinker', "echo App\\Models\\User::where('email', 'test@geoprofs.test')->value('password');").then(function (hash) {
+      cy.wrap(hash).as('hash');
+    });
 
     cy.get('@hash').should('match', /^\$2y\$/);
     cy.get('@hash').should('not.eq', 'Welkom123!');

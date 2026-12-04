@@ -83,7 +83,7 @@ class LeaveRequestController extends Controller
 
         $bezetting = $this->berekenBezetting($leaveRequest);
 
-        if ($bezetting['onder_minimum'] && ! $request->filled('override_reason')) {
+        if ($bezetting['onder_minimum'] && !$request->filled('override_reason')) {
             return response()->json([
                 'message' => 'Waarschuwing: door deze goedkeuring zakt de bezetting onder het minimum. Geef een reden op om toch goed te keuren.',
                 'bezetting' => $bezetting,
@@ -118,9 +118,14 @@ class LeaveRequestController extends Controller
         ]);
     }
 
-    public function reject(LeaveRequest $leaveRequest)
+    public function reject(LeaveRequest $leaveRequest ,Request $request)
     {
         Gate::authorize('approve-leave-request', $leaveRequest);
+        $manager = $request->user();
+
+        if ($manager->role === 'manager' && $manager->department_id != $leaveRequest->user->department_id) {
+            return response()->json(['message' => 'Unauthorized.'], 403);
+        }
 
         $leaveRequest->update([
             'status' => 'afgewezen',
@@ -141,7 +146,7 @@ class LeaveRequestController extends Controller
         $overgeslagen = [];
 
         foreach (LeaveRequest::whereIn('id', $ids)->get() as $leaveRequest) {
-            if (! Gate::allows('approve-leave-request', $leaveRequest)) {
+            if (!Gate::allows('approve-leave-request', $leaveRequest)) {
                 $overgeslagen[] = [
                     'id' => $leaveRequest->id,
                     'reden' => 'geen bevoegdheid of eigen aanvraag',
@@ -187,58 +192,58 @@ class LeaveRequestController extends Controller
     }
 
     public function absenceOverview(Request $request)
-{
-    $user = $request->user();
+    {
+        $user = $request->user();
 
-    // Alleen managers met een afdeling hebben toegang
-    if ($user->role !== 'manager' || $user->department_id === null) {
-        abort(403, 'Geen toegang tot het afwezigheidsoverzicht.');
+        // Alleen managers met een afdeling hebben toegang
+        if ($user->role !== 'manager' || $user->department_id === null) {
+            abort(403, 'Geen toegang tot het afwezigheidsoverzicht.');
+        }
+
+        $today = now()->toDateString();
+
+        // Haal alle werknemers van de afdeling op
+        $employees = User::where('department_id', $user->department_id)
+            ->where('role', 'werknemer')
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        // Zoek werknemers die vandaag goedgekeurd verlof hebben
+        $absentIds = LeaveRequest::where('status', 'goedgekeurd')
+            ->whereDate('start_date', '<=', $today)
+            ->whereDate('end_date', '>=', $today)
+            ->whereIn('user_id', $employees->pluck('id'))
+            ->distinct()
+            ->pluck('user_id');
+
+        // Geef iedere werknemer een aanwezigheidsstatus
+        $employeeStatuses = $employees->map(function ($employee) use ($absentIds) {
+            return [
+                'id' => $employee->id,
+                'name' => $employee->name,
+                'status' => $absentIds->contains($employee->id)
+                    ? 'afwezig'
+                    : 'aanwezig',
+            ];
+        });
+
+        $totalEmployees = $employees->count();
+        $absentEmployees = $employeeStatuses
+            ->where('status', 'afwezig')
+            ->count();
+
+        $departmentName = DB::table('departments')
+            ->where('id', $user->department_id)
+            ->value('name');
+
+        return Inertia::render('afwezigheid-inzien', [
+            'departmentName' => $departmentName,
+            'totalEmployees' => $totalEmployees,
+            'absentEmployees' => $absentEmployees,
+            'presentEmployees' => $totalEmployees - $absentEmployees,
+            'employeeStatuses' => $employeeStatuses->values()->all(),
+        ]);
     }
-
-    $today = now()->toDateString();
-
-    // Haal alle werknemers van de afdeling op
-    $employees = User::where('department_id', $user->department_id)
-        ->where('role', 'werknemer')
-        ->orderBy('name')
-        ->get(['id', 'name']);
-
-    // Zoek werknemers die vandaag goedgekeurd verlof hebben
-    $absentIds = LeaveRequest::where('status', 'goedgekeurd')
-        ->whereDate('start_date', '<=', $today)
-        ->whereDate('end_date', '>=', $today)
-        ->whereIn('user_id', $employees->pluck('id'))
-        ->distinct()
-        ->pluck('user_id');
-
-    // Geef iedere werknemer een aanwezigheidsstatus
-    $employeeStatuses = $employees->map(function ($employee) use ($absentIds) {
-        return [
-            'id' => $employee->id,
-            'name' => $employee->name,
-            'status' => $absentIds->contains($employee->id)
-                ? 'afwezig'
-                : 'aanwezig',
-        ];
-    });
-
-    $totalEmployees = $employees->count();
-    $absentEmployees = $employeeStatuses
-        ->where('status', 'afwezig')
-        ->count();
-
-    $departmentName = DB::table('departments')
-        ->where('id', $user->department_id)
-        ->value('name');
-
-    return Inertia::render('afwezigheid-inzien', [
-        'departmentName' => $departmentName,
-        'totalEmployees' => $totalEmployees,
-        'absentEmployees' => $absentEmployees,
-        'presentEmployees' => $totalEmployees - $absentEmployees,
-        'employeeStatuses' => $employeeStatuses->values()->all(),
-    ]);
-}
 
     public function staffing(LeaveRequest $leaveRequest)
     {
@@ -251,7 +256,7 @@ class LeaveRequestController extends Controller
     {
         $aanvrager = $leaveRequest->user;
         $afdeling = $aanvrager->department;
-        abort_if(! $afdeling, 422, 'Aanvrager heeft geen afdeling.');
+        abort_if(!$afdeling, 422, 'Aanvrager heeft geen afdeling.');
 
         $teamIds = User::where('department_id', $afdeling->id)
             ->whereIn('role', ['werknemer', 'manager'])
@@ -275,7 +280,7 @@ class LeaveRequestController extends Controller
                 continue;
             }
 
-            $opDezeDag = $overlappend->filter(fn ($r) => $r->start_date->lte($dag) && $r->end_date->gte($dag));
+            $opDezeDag = $overlappend->filter(fn($r) => $r->start_date->lte($dag) && $r->end_date->gte($dag));
 
             $afwezigIds = $opDezeDag->where('status', 'goedgekeurd')
                 ->pluck('user_id')
@@ -296,7 +301,7 @@ class LeaveRequestController extends Controller
             ];
         }
 
-        $krapste = collect($dagen)->sortBy(fn ($d) => $d['verwacht'] - $d['minimum'])->first();
+        $krapste = collect($dagen)->sortBy(fn($d) => $d['verwacht'] - $d['minimum'])->first();
 
         return [
             'afdeling' => $afdeling->name,
@@ -307,40 +312,40 @@ class LeaveRequestController extends Controller
         ];
     }
 
-public function store(Request $request)
-{
-    $data = $request->validate([
-        'start_date' => ['required', 'date', 'after_or_equal:today'],
-        'end_date' => ['required', 'date', 'after_or_equal:start_date'],
-        'reason' => ['required', 'string', 'max:255'],
-    ]);
-
-    $start = \Carbon\Carbon::parse($data['start_date']);
-    $end = \Carbon\Carbon::parse($data['end_date']);
-
-    $days = 0;
-
-    for ($date = $start->copy(); $date->lte($end); $date->addDay()) {
-        if ($date->isWeekday()) {
-            $days++;
-        }
-    }
-
-    if ($days === 0) {
-        return back()->withErrors([
-            'start_date' => 'Selecteer minimaal één werkdag.',
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'start_date' => ['required', 'date', 'after_or_equal:today'],
+            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
+            'reason' => ['required', 'string', 'max:255'],
         ]);
+
+        $start = \Carbon\Carbon::parse($data['start_date']);
+        $end = \Carbon\Carbon::parse($data['end_date']);
+
+        $days = 0;
+
+        for ($date = $start->copy(); $date->lte($end); $date->addDay()) {
+            if ($date->isWeekday()) {
+                $days++;
+            }
+        }
+
+        if ($days === 0) {
+            return back()->withErrors([
+                'start_date' => 'Selecteer minimaal één werkdag.',
+            ]);
+        }
+
+        LeaveRequest::create([
+            'user_id' => $request->user()->id,
+            'start_date' => $data['start_date'],
+            'end_date' => $data['end_date'],
+            'days_requested' => $days,
+            'reason' => $data['reason'],
+            'status' => 'in_behandeling',
+        ]);
+
+        return redirect('/mijn-aanvragen');
     }
-
-    LeaveRequest::create([
-        'user_id' => $request->user()->id,
-        'start_date' => $data['start_date'],
-        'end_date' => $data['end_date'],
-        'days_requested' => $days,
-        'reason' => $data['reason'],
-        'status' => 'in_behandeling',
-    ]);
-
-    return redirect('/mijn-aanvragen');
 }
-    }

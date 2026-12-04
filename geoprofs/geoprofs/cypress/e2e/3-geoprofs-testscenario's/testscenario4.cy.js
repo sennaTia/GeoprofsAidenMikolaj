@@ -42,8 +42,8 @@ describe('Test scenario: Verlofsaldo', function () {
     cy.contains('p', 'In behandeling').parent().find('.text-3xl').invoke('text').as('voor');
 
     cy.visit('http://localhost:8000/verlof-aanvragen');
-    cy.get('input[type="date"]').eq(0).type('2026-12-07');
-    cy.get('input[type="date"]').eq(1).type('2026-12-09');
+    cy.get('input[type="date"]').eq(0).type('2026-12-28');
+    cy.get('input[type="date"]').eq(1).type('2026-12-30');
     cy.get('textarea').type('Saldo-3');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/mijn-aanvragen');
@@ -74,10 +74,9 @@ describe('Test scenario: Verlofsaldo', function () {
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/mijn-aanvragen');
 
-    cy.exec(`php artisan tinker --execute="echo App\\Models\\LeaveRequest::where('reason', 'Vakantie: Saldo-4')->latest('id')->value('id');"`)
-      .its('stdout').then(function (id) {
-        cy.wrap(id.trim()).as('aanvraagId');
-      });
+    cy.task('tinker', "echo App\\Models\\LeaveRequest::where('reason', 'Vakantie: Saldo-4')->latest('id')->value('id');").then(function (id) {
+      cy.wrap(id).as('aanvraagId');
+    });
 
     cy.get('[data-sidebar="footer"] [data-sidebar="menu-button"]').click();
     cy.contains('Log out').click();
@@ -125,16 +124,15 @@ describe('Test scenario: Verlofsaldo', function () {
     cy.request('http://localhost:8000/verlofsaldo').its('body.remaining_days').as('voor');
 
     cy.visit('http://localhost:8000/verlof-aanvragen');
-    cy.get('input[type="date"]').eq(0).type('2026-12-14');
-    cy.get('input[type="date"]').eq(1).type('2026-12-16');
+    cy.get('input[type="date"]').eq(0).type('2026-12-21');
+    cy.get('input[type="date"]').eq(1).type('2026-12-23');
     cy.get('textarea').type('Saldo-5');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/mijn-aanvragen');
 
-    cy.exec(`php artisan tinker --execute="echo App\\Models\\LeaveRequest::where('reason', 'Vakantie: Saldo-5')->latest('id')->value('id');"`)
-      .its('stdout').then(function (id) {
-        cy.wrap(id.trim()).as('aanvraagId');
-      });
+    cy.task('tinker', "echo App\\Models\\LeaveRequest::where('reason', 'Vakantie: Saldo-5')->latest('id')->value('id');").then(function (id) {
+      cy.wrap(id).as('aanvraagId');
+    });
 
     cy.get('[data-sidebar="footer"] [data-sidebar="menu-button"]').click();
     cy.contains('Log out').click();
@@ -210,10 +208,9 @@ describe('Test scenario: Verlofsaldo', function () {
 
     cy.request('http://localhost:8000/verlofsaldo').its('body.remaining_days').as('eigenSaldo');
 
-    cy.exec(`php artisan tinker --execute="echo App\\Models\\User::where('email', 'collega@geoprofs.test')->value('id');"`)
-      .its('stdout').then(function (id) {
-        cy.wrap(id.trim()).as('collegaId');
-      });
+    cy.task('tinker', "echo App\\Models\\User::where('email', 'collega@geoprofs.test')->value('id');").then(function (id) {
+      cy.wrap(id).as('collegaId');
+    });
 
     cy.get('@collegaId').then(function (collegaId) {
       cy.get('@eigenSaldo').then(function (eigenSaldo) {
