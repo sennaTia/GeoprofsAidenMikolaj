@@ -14,6 +14,7 @@ use App\Http\Controllers\AbsenceTransferController;
 use App\Http\Controllers\StaffingPlanController;
 use App\Http\Controllers\UnexpectedAbsenceController;
 use App\Http\Controllers\ManagerNotificationController;
+use App\Http\Controllers\DepartmentPlanningController;
 
 Route::get('/', function () {
     return Inertia::render('welcome');
@@ -25,8 +26,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/mijn-aanvragen', [LeaveRequestController::class, 'myRequests']);
 
-    Route::get('/team-aanvragen', [LeaveRequestController::class, 'teamRequests'])->name('team-aanvragen');
-    
+    Route::get('/team-aanvragen', [LeaveRequestController::class, 'teamRequests'])
+        ->name('team-aanvragen');
+
     Route::get('/kalender', function () {
         return Inertia::render('kalender');
     });
@@ -34,7 +36,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/hulp', function () {
         return Inertia::render('hulp');
     });
-
 
     Route::get('/verlof-aanvragen', function () {
         return Inertia::render('verlof-aanvragen');
@@ -44,22 +45,21 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/verlofsaldo', [LeaveBalanceController::class, 'show']);
 
-    // Onverwachte afwezigheid - formulier openen
     Route::get('/onverwachte-afwezigheid', function () {
         return Inertia::render('onverwachte-afwezigheid');
     })->name('unexpected-absence.create');
 
-    // Onverwachte afwezigheid - melding opslaan
     Route::post('/onverwachte-afwezigheid', [UnexpectedAbsenceController::class, 'store'])
         ->name('unexpected-absence.store');
 
-    // Manager - notificaties bekijken
     Route::get('/manager/notificaties', [ManagerNotificationController::class, 'index'])
         ->name('manager.notificaties');
 
-    // Manager - notificatie als gelezen markeren
     Route::patch('/manager/notificaties/{id}/gelezen', [ManagerNotificationController::class, 'markAsRead'])
         ->name('manager.notificaties.gelezen');
+
+    Route::get('/afdelingsplanning', [DepartmentPlanningController::class, 'index'])
+        ->name('afdelingsplanning');
 });
 
 Route::middleware(['auth'])->group(function () {
@@ -89,7 +89,9 @@ Route::middleware('auth')->prefix('procedure')->group(function () {
 });
 
 Route::get('/absence-transfers', [AbsenceTransferController::class, 'index']);
+
 Route::post('/leave-requests/{leaveRequestId}/transfer', [AbsenceTransferController::class, 'store']);
+
 Route::post('/absence-transfers/{id}/retry', [AbsenceTransferController::class, 'retry']);
 
 Schedule::command('leave:create-yearly-balances')->yearlyOn(1, 1, '00:00');
@@ -97,12 +99,18 @@ Schedule::command('leave:create-yearly-balances')->yearlyOn(1, 1, '00:00');
 require __DIR__ . '/settings.php';
 require __DIR__ . '/auth.php';
 
-
 Route::get('/afwezigheid-inzien', [LeaveRequestController::class, 'absenceOverview'])
     ->middleware('auth')
     ->name('afwezigheid.inzien');
-    
-Route::get('/leave-requests/{leaveRequest}/staffing', [LeaveRequestController::class, 'staffing'])->name('leave-requests.staffing');
-Route::get('/staffing-plans', [StaffingPlanController::class, 'index'])->name('staffing-plans.index');
-Route::post('/staffing-plans', [StaffingPlanController::class, 'store'])->name('staffing-plans.store');
-Route::put('/staffing-plans/default', [StaffingPlanController::class, 'updateDefault'])->name('staffing-plans.default');
+
+Route::get('/leave-requests/{leaveRequest}/staffing', [LeaveRequestController::class, 'staffing'])
+    ->name('leave-requests.staffing');
+
+Route::get('/staffing-plans', [StaffingPlanController::class, 'index'])
+    ->name('staffing-plans.index');
+
+Route::post('/staffing-plans', [StaffingPlanController::class, 'store'])
+    ->name('staffing-plans.store');
+
+Route::put('/staffing-plans/default', [StaffingPlanController::class, 'updateDefault'])
+    ->name('staffing-plans.default');
