@@ -195,8 +195,8 @@ describe('Test scenario: Inloggen', function () {
     cy.url().should('eq', 'http://localhost:8000/dashboard');
 
     cy.visit('http://localhost:8000/verlof-aanvragen');
-    cy.get('input[type="date"]').eq(0).type('2026-12-07');
-    cy.get('input[type="date"]').eq(1).type('2026-12-09');
+    cy.get('input[type="date"]').eq(0).type('2026-12-14');
+    cy.get('input[type="date"]').eq(1).type('2026-12-16');
     cy.get('textarea').type('Inloggen-6');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/mijn-aanvragen');
