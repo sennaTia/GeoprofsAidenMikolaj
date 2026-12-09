@@ -120,10 +120,20 @@ describe('Test scenario: Verlof aanvragen', function () {
 
     cy.visit('http://localhost:8000/verlof-aanvragen');
 
-    cy.get('textarea').type('a'.repeat(210), { delay: 0 });
+    cy.get('textarea').should('have.attr', 'maxlength', '200');
 
-    cy.get('textarea').invoke('val').should('have.length', 200);
-    cy.contains(/200\s*\/\s*200/).should('be.visible');
+    cy.getCookie('XSRF-TOKEN').then(function (cookie) {
+      cy.request({
+        method: 'POST',
+        url: 'http://localhost:8000/verlof-aanvragen',
+        headers: { 'X-XSRF-TOKEN': decodeURIComponent(cookie.value) },
+        body: { start_date: '2026-12-14', end_date: '2026-12-16', reason: 'Vakantie: ' + 'a'.repeat(210) },
+        failOnStatusCode: false,
+        followRedirect: false,
+      }).its('headers.location').should('not.include', '/mijn-aanvragen');
+    });
+
+    cy.task('tinker', "echo App\\Models\\LeaveRequest::where('reason', 'Vakantie: ' . str_repeat('a', 210))->count();").should('eq', '0');
   });
 
   it('Aanvragen-7: Formulier leegmaken', function () {

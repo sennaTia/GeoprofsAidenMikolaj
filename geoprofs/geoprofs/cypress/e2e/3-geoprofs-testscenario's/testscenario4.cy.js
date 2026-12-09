@@ -39,20 +39,18 @@ describe('Test scenario: Verlofsaldo', function () {
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
 
-    cy.contains('p', 'In behandeling').parent().find('.text-3xl').invoke('text').as('voor');
+    cy.contains('p', 'In behandeling').parent().find('.text-3xl').invoke('text').then(function (voor) {
+      cy.visit('http://localhost:8000/verlof-aanvragen');
+      cy.get('input[type="date"]').eq(0).type('2026-12-28');
+      cy.get('input[type="date"]').eq(1).type('2026-12-30');
+      cy.get('textarea').type('Saldo-3');
+      cy.get('button[type="submit"]').click();
+      cy.url().should('eq', 'http://localhost:8000/mijn-aanvragen');
 
-    cy.visit('http://localhost:8000/verlof-aanvragen');
-    cy.get('input[type="date"]').eq(0).type('2026-12-28');
-    cy.get('input[type="date"]').eq(1).type('2026-12-30');
-    cy.get('textarea').type('Saldo-3');
-    cy.get('button[type="submit"]').click();
-    cy.url().should('eq', 'http://localhost:8000/mijn-aanvragen');
+      cy.visit('http://localhost:8000/dashboard');
 
-    cy.visit('http://localhost:8000/dashboard');
-
-    cy.get('@voor').then(function (voor) {
       cy.contains('p', 'In behandeling').parent().find('.text-3xl').invoke('text').then(function (na) {
-        expect(parseFloat(na.replace(',', '.'))).to.eq(parseFloat(voor.replace(',', '.')) + 3);
+        expect(parseFloat(na.replace(/\./g, '').replace(',', '.'))).to.eq(parseFloat(voor.replace(/\./g, '').replace(',', '.')) + 3);
       });
     });
   });

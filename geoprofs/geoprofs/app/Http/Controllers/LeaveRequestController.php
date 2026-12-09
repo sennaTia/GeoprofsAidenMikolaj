@@ -118,7 +118,7 @@ class LeaveRequestController extends Controller
         ]);
     }
 
-    public function reject(LeaveRequest $leaveRequest ,Request $request)
+    public function reject(LeaveRequest $leaveRequest, Request $request)
     {
         Gate::authorize('approve-leave-request', $leaveRequest);
         $manager = $request->user();
@@ -319,6 +319,14 @@ class LeaveRequestController extends Controller
             'end_date' => ['required', 'date', 'after_or_equal:start_date'],
             'reason' => ['required', 'string', 'max:255'],
         ]);
+
+        $opmerking = explode(': ', $data['reason'], 2)[1] ?? '';
+
+        if (mb_strlen($opmerking) > 200) {
+            return back()->withErrors([
+                'remark' => 'De opmerking mag maximaal 200 tekens zijn.',
+            ]);
+        }
 
         $start = \Carbon\Carbon::parse($data['start_date']);
         $end = \Carbon\Carbon::parse($data['end_date']);
