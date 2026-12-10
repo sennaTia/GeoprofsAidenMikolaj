@@ -1,17 +1,30 @@
 ﻿import AppLayout from '@/layouts/app-layout';
 import { Head, useForm } from '@inertiajs/react';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { validateAbsence } from '../utils/absence-validation.mjs';
 
 export default function OnverwachteAfwezigheid() {
     const { data, setData, post, processing, errors } = useForm({
-        absence_date: '',
-        note: '',
-    });
+    absence_date: '',
+    note: '',
+});
 
-    function handleSubmit(e: FormEvent<HTMLFormElement>) {
-        e.preventDefault();
-        post('/onverwachte-afwezigheid');
+const [validationError, setValidationError] = useState('');
+
+function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const result = validateAbsence(data.absence_date, data.note);
+
+    if (result !== 'Geldig') {
+        setValidationError(result);
+        return;
     }
+
+    setValidationError('');
+    post('/onverwachte-afwezigheid');
+}
 
     return (
         <AppLayout breadcrumbs={[
@@ -76,7 +89,11 @@ export default function OnverwachteAfwezigheid() {
                                 </p>
                             )}
                         </div>
-
+{validationError && (
+    <p className="unexpected-absence-error">
+        {validationError}
+    </p>
+)}
                         <button
                             type="submit"
                             disabled={processing}
