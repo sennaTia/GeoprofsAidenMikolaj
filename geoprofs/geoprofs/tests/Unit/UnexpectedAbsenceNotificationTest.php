@@ -5,7 +5,7 @@ namespace Tests\Unit;
 use App\Models\UnexpectedAbsence;
 use App\Models\User;
 use App\Notifications\UnexpectedAbsenceNotification;
-use test/unit;
+use Tests\TestCase;
 
 class UnexpectedAbsenceNotificationTest extends TestCase
 {
