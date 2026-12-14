@@ -50,7 +50,7 @@ class DatabaseSeeder extends Seeder
             'department_id' => $afdeling2->id,
         ]);
 
-        User::create([
+        $manager1 = User::create([
             'name' => 'Manager Afdeling 1',
             'email' => 'manager@geoprofs.test',
             'password' => 'Welkom123!',
@@ -58,7 +58,7 @@ class DatabaseSeeder extends Seeder
             'department_id' => $afdeling1->id,
         ]);
 
-        User::create([
+        $manager2 = User::create([
             'name' => 'Manager Afdeling 2',
             'email' => 'manager2@geoprofs.test',
             'password' => 'Welkom123!',
@@ -66,7 +66,7 @@ class DatabaseSeeder extends Seeder
             'department_id' => $afdeling2->id,
         ]);
 
-        User::create([
+        $officeManager = User::create([
             'name' => 'Office Manager',
             'email' => 'office@geoprofs.test',
             'password' => 'Welkom123!',
@@ -74,7 +74,7 @@ class DatabaseSeeder extends Seeder
             'department_id' => $afdeling1->id,
         ]);
 
-        User::create([
+        $admin = User::create([
             'name' => 'Admin',
             'email' => 'admin@geoprofs.test',
             'password' => 'Welkom123!',
@@ -85,6 +85,10 @@ class DatabaseSeeder extends Seeder
         LeaveBalance::create(['user_id' => $collega->id, 'year' => 2026, 'total_days' => 30]);
         LeaveBalance::create(['user_id' => $test2_0->id, 'year' => 2026, 'total_days' => 30]);
         LeaveBalance::create(['user_id' => $collega2_0->id, 'year' => 2026, 'total_days' => 30]);
+        LeaveBalance::create(['user_id' => $manager1->id, 'year' => 2026, 'total_days' => 30]);
+        LeaveBalance::create(['user_id' => $manager2->id, 'year' => 2026, 'total_days' => 30]);
+        LeaveBalance::create(['user_id' => $officeManager->id, 'year' => 2026, 'total_days' => 30]);
+        LeaveBalance::create(['user_id' => $admin->id, 'year' => 2026, 'total_days' => 30]);
 
     }
 }
