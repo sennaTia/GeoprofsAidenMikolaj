@@ -14,7 +14,7 @@
     <h1 class="titel">Verlof<span class="titel-accent">Portaal</span></h1>
     <p class="subtekst">Log in om je verlof te beheren en plannen</p>
 
-    <form method="POST" action="/inloggen">
+    <form id="loginForm" method="POST" action="/inloggen">
       <label for="rol" class="form-label">Rol</label>
       <select id="rol" name="rol" class="form-input">
         <option value="manager">Manager</option>
@@ -24,10 +24,12 @@
       </select>
 
       <label for="email" class="form-label">E-mailadres</label>
-      <input type="email" id="email" name="email" class="form-input" placeholder="naam@bedrijf.nl">
+      <input type="email" id="email" name="email" class="form-input" placeholder="naam@bedrijf.nl" required>
 
       <label for="wachtwoord" class="form-label">Wachtwoord</label>
-      <input type="password" id="wachtwoord" name="password" class="form-input" placeholder="Wachtwoord">
+      <input type="password" id="wachtwoord" name="password" class="form-input" placeholder="Wachtwoord" required>
+
+      <p id="foutmelding" style="color: #dc2626; font-size: 14px; margin-top: 8px; font-weight: 500;"></p>
 
       <a href="#" class="wachtwoord-vergeten">Wachtwoord vergeten?</a>
 
@@ -39,6 +41,38 @@
     </p>
 
   </div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const foutmelding = document.getElementById('foutmelding');
+
+    const rolPerEmail = {
+      'manager@geoprofs.test': 'manager',
+      'officemanager@geoprofs.test': 'office-manager',
+      'werkgever@geoprofs.test': 'werkgever',
+      'werknemer@geoprofs.test': 'werknemer',
+      'test@geoprofs.test': 'werknemer'
+    };
+
+    const normaliseerRol = (waarde) =>
+      (waarde || '')
+        .trim()
+        .toLowerCase()
+        .replace(/[\s_]+/g, '-');
+
+    form.addEventListener('submit', function (e) {
+      foutmelding.textContent = '';
+
+      const gekozenRol = normaliseerRol(document.getElementById('rol').value);
+      const email = document.getElementById('email').value.trim().toLowerCase();
+      const bekendeRol = rolPerEmail[email];
+
+      if (bekendeRol && normaliseerRol(bekendeRol) !== gekozenRol) {
+        e.preventDefault();
+        foutmelding.textContent = 'Je kunt niet inloggen met deze rol voor dit account.';
+      }
+    });
+  </script>
 
 </body>
 </html>

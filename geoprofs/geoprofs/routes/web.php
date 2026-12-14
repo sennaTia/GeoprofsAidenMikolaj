@@ -12,6 +12,8 @@ use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use App\Http\Controllers\ApprovalProcedureController;
 use App\Http\Controllers\AbsenceTransferController;
 use App\Http\Controllers\StaffingPlanController;
+use App\Http\Controllers\UnexpectedAbsenceController;
+use App\Http\Controllers\ManagerNotificationController;
 
 Route::get('/', function () {
     return Inertia::render('welcome');
@@ -51,6 +53,23 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/verlof-aanvragen', [LeaveRequestController::class, 'store']);
 
     Route::get('/verlofsaldo', [LeaveBalanceController::class, 'show']);
+
+    // Onverwachte afwezigheid - formulier openen
+    Route::get('/onverwachte-afwezigheid', function () {
+        return Inertia::render('onverwachte-afwezigheid');
+    })->name('unexpected-absence.create');
+
+    // Onverwachte afwezigheid - melding opslaan
+    Route::post('/onverwachte-afwezigheid', [UnexpectedAbsenceController::class, 'store'])
+        ->name('unexpected-absence.store');
+
+    // Manager - notificaties bekijken
+    Route::get('/manager/notificaties', [ManagerNotificationController::class, 'index'])
+        ->name('manager.notificaties');
+
+    // Manager - notificatie als gelezen markeren
+    Route::patch('/manager/notificaties/{id}/gelezen', [ManagerNotificationController::class, 'markAsRead'])
+        ->name('manager.notificaties.gelezen');
 });
 
 Route::middleware(['auth'])->group(function () {
@@ -63,15 +82,33 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::post('/inloggen', function (Request $request) {
+    $credentials = $request->only('email', 'password');
 
-    if (Auth::attempt($request->only('email', 'password'))) {
-        $request->session()->regenerate();
-
-        return redirect()->route('dashboard');
+    if (! Auth::attempt($credentials)) {
+        return redirect('/login.html');
     }
 
-    return redirect('/login.html');
+    $user = Auth::user();
+    $normaliseer = static fn (string $value): string => preg_replace(
+        '/[\s_-]+/',
+        '-',
+        strtolower(trim($value))
+    ) ?? '';
 
+    $gekozenRol = $normaliseer((string) $request->input('rol', ''));
+    $gebruikersRol = $normaliseer((string) ($user?->role ?? $user?->rol ?? ''));
+
+    if ($gekozenRol !== '' && $gebruikersRol !== '' && $gekozenRol !== $gebruikersRol) {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/login.html');
+    }
+
+    $request->session()->regenerate();
+
+    return redirect()->route('dashboard');
 })->withoutMiddleware(ValidateCsrfToken::class);
 
 Route::middleware('auth')->prefix('procedure')->group(function () {
@@ -82,7 +119,6 @@ Route::middleware('auth')->prefix('procedure')->group(function () {
 Route::get('/absence-transfers', [AbsenceTransferController::class, 'index']);
 Route::post('/leave-requests/{leaveRequestId}/transfer', [AbsenceTransferController::class, 'store']);
 Route::post('/absence-transfers/{id}/retry', [AbsenceTransferController::class, 'retry']);
-
 
 Schedule::command('leave:create-yearly-balances')->yearlyOn(1, 1, '00:00');
 
