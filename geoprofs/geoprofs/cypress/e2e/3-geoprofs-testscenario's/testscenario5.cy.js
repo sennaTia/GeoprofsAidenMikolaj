@@ -2,7 +2,8 @@ describe('Test scenario: Rollen en profiel', function () {
 
   it('Rollen-1: Eigen naam wijzigen via het profiel', function () {
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('test@geoprofs.test');
+    cy.get('#rol').select('werknemer');
+    cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -23,7 +24,7 @@ describe('Test scenario: Rollen en profiel', function () {
   it('Rollen-2: Profiel van een collega aanpassen', function () {
     cy.visit('http://localhost:8000/login.html');
     cy.get('#rol').select('werknemer');
-    cy.get('#email').type('test@geoprofs.test');
+    cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -54,7 +55,8 @@ describe('Test scenario: Rollen en profiel', function () {
 
   it('Rollen-3: Werknemer opent de bezettingsplanning', function () {
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('test@geoprofs.test');
+    cy.get('#rol').select('werknemer');
+    cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -67,7 +69,8 @@ describe('Test scenario: Rollen en profiel', function () {
 
   it('Rollen-4: Manager opent de bezettingsplanning', function () {
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('manager@geoprofs.test');
+    cy.get('#rol').select('manager');
+    cy.get('#email').clear().type('manager@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -81,7 +84,8 @@ describe('Test scenario: Rollen en profiel', function () {
 
   it('Rollen-5: Werknemer wijzigt de goedkeuringsprocedure', function () {
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('test@geoprofs.test');
+    cy.get('#rol').select('werknemer');
+    cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -101,7 +105,8 @@ describe('Test scenario: Rollen en profiel', function () {
 
   it('Rollen-6: Manager wijzigt de goedkeuringsprocedure', function () {
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('manager@geoprofs.test');
+    cy.get('#rol').select('manager');
+    cy.get('#email').clear().type('manager@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -121,7 +126,8 @@ describe('Test scenario: Rollen en profiel', function () {
 
   it('Rollen-7: Werknemer opent het afwezigheidsoverzicht', function () {
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('test@geoprofs.test');
+    cy.get('#rol').select('werknemer');
+    cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -134,7 +140,8 @@ describe('Test scenario: Rollen en profiel', function () {
 
   it('Rollen-8: Manager opent het afwezigheidsoverzicht', function () {
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('manager@geoprofs.test');
+    cy.get('#rol').select('manager');
+    cy.get('#email').clear().type('manager@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');

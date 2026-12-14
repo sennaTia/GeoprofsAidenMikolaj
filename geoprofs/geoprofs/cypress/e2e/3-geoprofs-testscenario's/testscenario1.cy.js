@@ -1,15 +1,6 @@
 describe('Test scenario: Inloggen', function () {
 
   it('Inloggen-1: Inloggen blokkeren na te veel foute pogingen', function () {
-    cy.request({
-      method: 'POST',
-      url: 'http://localhost:8000/inloggen',
-      form: true,
-      body: { email: 'test@geoprofs.test', password: 'Welkom123!' },
-      followRedirect: false,
-    }).its('headers.location').should('include', '/dashboard');
-    cy.clearCookies();
-
     cy.visit('http://localhost:8000/login.html');
     cy.get('#email').should('be.visible');
     cy.get('#wachtwoord').should('be.visible');
@@ -23,25 +14,29 @@ describe('Test scenario: Inloggen', function () {
       cy.url().should('eq', 'http://localhost:8000/login.html');
     }
 
-    cy.get('#rol').select('werknemer');
-    cy.get('#email').clear().type('test@geoprofs.test');
-    cy.get('#wachtwoord').clear().type('fout6');
-    cy.get('button[type="submit"]').click();
+    cy.get('#blokkadePopup').should('have.class', 'actief');
+    cy.get('#loginKnop').should('be.disabled');
+    cy.get('#sluitPopupKnop').click();
 
-    cy.url().should('eq', 'http://localhost:8000/login.html');
+    cy.get('#foutmelding').should('contain', 'Geblokkeerd');
 
     cy.get('#rol').select('werknemer');
     cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').clear().type('Welkom123!');
-    cy.get('button[type="submit"]').click();
 
-    cy.url().should('eq', 'http://localhost:8000/login.html');
+    cy.get('#loginKnop').should('be.disabled');
+
+    cy.request({
+      method: 'POST',
+      url: 'http://localhost:8000/inloggen',
+      form: true,
+      body: { rol: 'werknemer', email: 'test@geoprofs.test', password: 'Welkom123!' },
+      followRedirect: false,
+    }).its('headers.location').should('not.include', '/dashboard');
 
     cy.wait(60000);
 
-    cy.get('#rol').select('werknemer');
-    cy.get('#email').clear().type('test@geoprofs.test');
-    cy.get('#wachtwoord').clear().type('Welkom123!');
+    cy.get('#loginKnop').should('not.be.disabled');
     cy.get('button[type="submit"]').click();
 
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -54,7 +49,7 @@ describe('Test scenario: Inloggen', function () {
     cy.get('#email').should('be.visible');
 
     cy.get('#rol').select('werknemer');
-    cy.get('#email').type("' OR '1'='1' --");
+    cy.get('#email').clear().type("' OR '1'='1' --");
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
 
@@ -65,7 +60,7 @@ describe('Test scenario: Inloggen', function () {
       method: 'POST',
       url: 'http://localhost:8000/inloggen',
       form: true,
-      body: { email: "' OR '1'='1' --", password: 'Welkom123!' },
+      body: { rol: 'werknemer', email: "' OR '1'='1' --", password: 'Welkom123!' },
       followRedirect: false,
     }).its('headers.location').should('not.include', '/dashboard');
 
@@ -85,7 +80,7 @@ describe('Test scenario: Inloggen', function () {
   it('Inloggen-3: Eigen rol aanpassen via het profiel', function () {
     cy.visit('http://localhost:8000/login.html');
     cy.get('#rol').select('werknemer');
-    cy.get('#email').type('test@geoprofs.test');
+   cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -112,12 +107,12 @@ describe('Test scenario: Inloggen', function () {
     cy.get('#email').should('be.visible');
 
     cy.get('#rol').select('werknemer');
-    cy.get('#email').type('test@geoprofs.test');
+    cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Fout12345');
     cy.get('button[type="submit"]').click();
 
     cy.url().should('eq', 'http://localhost:8000/login.html');
-    cy.get('body').invoke('text').as('paginaBestaand');
+    cy.get('#foutmelding').should('contain', 'Ongeldig e-mailadres, wachtwoord of rol.');
 
     cy.get('#rol').select('werknemer');
     cy.get('#email').clear().type('bestaatniet@geoprofs.test');
@@ -125,15 +120,13 @@ describe('Test scenario: Inloggen', function () {
     cy.get('button[type="submit"]').click();
 
     cy.url().should('eq', 'http://localhost:8000/login.html');
-    cy.get('@paginaBestaand').then(function (paginaBestaand) {
-      cy.get('body').invoke('text').should('eq', paginaBestaand);
-    });
+    cy.get('#foutmelding').should('contain', 'Ongeldig e-mailadres, wachtwoord of rol.');
 
     cy.request({
       method: 'POST',
       url: 'http://localhost:8000/inloggen',
       form: true,
-      body: { email: 'test@geoprofs.test', password: 'Fout12345' },
+      body: { rol: 'werknemer', email: 'test@geoprofs.test', password: 'Fout12345' },
       followRedirect: false,
     }).its('headers.location').as('redirectBestaand');
 
@@ -142,7 +135,7 @@ describe('Test scenario: Inloggen', function () {
         method: 'POST',
         url: 'http://localhost:8000/inloggen',
         form: true,
-        body: { email: 'bestaatniet@geoprofs.test', password: 'Fout12345' },
+        body: { rol: 'werknemer', email: 'bestaatniet@geoprofs.test', password: 'Fout12345' },
         followRedirect: false,
       }).its('headers.location').should('eq', redirectBestaand);
     });
@@ -151,7 +144,7 @@ describe('Test scenario: Inloggen', function () {
   it('Inloggen-5: Sessie is ongeldig na uitloggen', function () {
     cy.visit('http://localhost:8000/login.html');
     cy.get('#rol').select('werknemer');
-    cy.get('#email').type('test@geoprofs.test');
+   cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -189,14 +182,14 @@ describe('Test scenario: Inloggen', function () {
   it('Inloggen-6: Beveiligde paginas openen zonder in te loggen', function () {
     cy.visit('http://localhost:8000/login.html');
     cy.get('#rol').select('werknemer');
-    cy.get('#email').type('test@geoprofs.test');
+   cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
 
     cy.visit('http://localhost:8000/verlof-aanvragen');
-    cy.get('input[type="date"]').eq(0).type('2026-12-14');
-    cy.get('input[type="date"]').eq(1).type('2026-12-16');
+    cy.get('input[type="date"]').eq(0).type('2026-12-21');
+    cy.get('input[type="date"]').eq(1).type('2026-12-23');
     cy.get('textarea').type('Inloggen-6');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/mijn-aanvragen');
@@ -246,7 +239,7 @@ describe('Test scenario: Inloggen', function () {
 
     cy.visit('http://localhost:8000/login.html');
     cy.get('#rol').select('werknemer');
-    cy.get('#email').type('test@geoprofs.test');
+   cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');

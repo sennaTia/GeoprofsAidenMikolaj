@@ -2,14 +2,15 @@ describe('Test scenario: Verlof goedkeuren en afwijzen', function () {
 
   it('Goedkeuren-1: Manager ziet alleen aanvragen van de eigen afdeling', function () {
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('test@geoprofs.test');
+    cy.get('#rol').select('werknemer');
+    cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
 
     cy.visit('http://localhost:8000/verlof-aanvragen');
-    cy.get('input[type="date"]').eq(0).type('2026-12-14');
-    cy.get('input[type="date"]').eq(1).type('2026-12-16');
+    cy.get('input[type="date"]').eq(0).type('2026-12-21');
+    cy.get('input[type="date"]').eq(1).type('2026-12-23');
     cy.get('textarea').type('Goedkeuren-1 afdeling 1');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/mijn-aanvragen');
@@ -18,14 +19,15 @@ describe('Test scenario: Verlof goedkeuren en afwijzen', function () {
     cy.contains('Log out').click();
 
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('test2.0@geoprofs.test');
+    cy.get('#rol').select('werknemer');
+    cy.get('#email').clear().type('test2.0@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
 
     cy.visit('http://localhost:8000/verlof-aanvragen');
-    cy.get('input[type="date"]').eq(0).type('2026-12-14');
-    cy.get('input[type="date"]').eq(1).type('2026-12-16');
+    cy.get('input[type="date"]').eq(0).type('2026-12-21');
+    cy.get('input[type="date"]').eq(1).type('2026-12-23');
     cy.get('textarea').type('Goedkeuren-1 afdeling 2');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/mijn-aanvragen');
@@ -34,7 +36,8 @@ describe('Test scenario: Verlof goedkeuren en afwijzen', function () {
     cy.contains('Log out').click();
 
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('manager@geoprofs.test');
+    cy.get('#rol').select('manager');
+    cy.get('#email').clear().type('manager@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -50,14 +53,15 @@ describe('Test scenario: Verlof goedkeuren en afwijzen', function () {
 
   it('Goedkeuren-2: Manager keurt een aanvraag goed', function () {
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('test@geoprofs.test');
+    cy.get('#rol').select('werknemer');
+    cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
 
     cy.visit('http://localhost:8000/verlof-aanvragen');
-    cy.get('input[type="date"]').eq(0).type('2026-12-14');
-    cy.get('input[type="date"]').eq(1).type('2026-12-16');
+    cy.get('input[type="date"]').eq(0).type('2026-12-21');
+    cy.get('input[type="date"]').eq(1).type('2026-12-23');
     cy.get('textarea').type('Goedkeuren-2');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/mijn-aanvragen');
@@ -70,7 +74,8 @@ describe('Test scenario: Verlof goedkeuren en afwijzen', function () {
     cy.contains('Log out').click();
 
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('manager@geoprofs.test');
+    cy.get('#rol').select('manager');
+    cy.get('#email').clear().type('manager@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -90,14 +95,15 @@ describe('Test scenario: Verlof goedkeuren en afwijzen', function () {
 
   it('Goedkeuren-3: Manager wijst een aanvraag af', function () {
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('test@geoprofs.test');
+    cy.get('#rol').select('werknemer');
+    cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
 
     cy.visit('http://localhost:8000/verlof-aanvragen');
-    cy.get('input[type="date"]').eq(0).type('2026-12-14');
-    cy.get('input[type="date"]').eq(1).type('2026-12-16');
+    cy.get('input[type="date"]').eq(0).type('2026-12-21');
+    cy.get('input[type="date"]').eq(1).type('2026-12-23');
     cy.get('textarea').type('Goedkeuren-3');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/mijn-aanvragen');
@@ -110,7 +116,8 @@ describe('Test scenario: Verlof goedkeuren en afwijzen', function () {
     cy.contains('Log out').click();
 
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('manager@geoprofs.test');
+    cy.get('#rol').select('manager');
+    cy.get('#email').clear().type('manager@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -130,14 +137,15 @@ describe('Test scenario: Verlof goedkeuren en afwijzen', function () {
 
   it('Goedkeuren-4: Werknemer keurt zijn eigen aanvraag goed', function () {
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('test@geoprofs.test');
+    cy.get('#rol').select('werknemer');
+    cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
 
     cy.visit('http://localhost:8000/verlof-aanvragen');
-    cy.get('input[type="date"]').eq(0).type('2026-12-14');
-    cy.get('input[type="date"]').eq(1).type('2026-12-16');
+    cy.get('input[type="date"]').eq(0).type('2026-12-21');
+    cy.get('input[type="date"]').eq(1).type('2026-12-23');
     cy.get('textarea').type('Goedkeuren-4');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/mijn-aanvragen');
@@ -164,7 +172,8 @@ describe('Test scenario: Verlof goedkeuren en afwijzen', function () {
 
   it('Goedkeuren-5: Werknemer opent het teamoverzicht', function () {
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('test@geoprofs.test');
+    cy.get('#rol').select('werknemer');
+    cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -177,14 +186,15 @@ describe('Test scenario: Verlof goedkeuren en afwijzen', function () {
 
   it('Goedkeuren-6: Aanvraag twee keer goedkeuren', function () {
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('test@geoprofs.test');
+    cy.get('#rol').select('werknemer');
+    cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
 
     cy.visit('http://localhost:8000/verlof-aanvragen');
-    cy.get('input[type="date"]').eq(0).type('2026-12-14');
-    cy.get('input[type="date"]').eq(1).type('2026-12-16');
+    cy.get('input[type="date"]').eq(0).type('2026-12-21');
+    cy.get('input[type="date"]').eq(1).type('2026-12-23');
     cy.get('textarea').type('Goedkeuren-6');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/mijn-aanvragen');
@@ -197,7 +207,8 @@ describe('Test scenario: Verlof goedkeuren en afwijzen', function () {
     cy.contains('Log out').click();
 
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('manager@geoprofs.test');
+    cy.get('#rol').select('manager');
+    cy.get('#email').clear().type('manager@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -222,14 +233,15 @@ describe('Test scenario: Verlof goedkeuren en afwijzen', function () {
 
   it('Goedkeuren-7: Manager van een andere afdeling keurt goed', function () {
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('test@geoprofs.test');
+    cy.get('#rol').select('werknemer');
+    cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
 
     cy.visit('http://localhost:8000/verlof-aanvragen');
-    cy.get('input[type="date"]').eq(0).type('2026-12-14');
-    cy.get('input[type="date"]').eq(1).type('2026-12-16');
+    cy.get('input[type="date"]').eq(0).type('2026-12-21');
+    cy.get('input[type="date"]').eq(1).type('2026-12-23');
     cy.get('textarea').type('Goedkeuren-7');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/mijn-aanvragen');
@@ -242,7 +254,8 @@ describe('Test scenario: Verlof goedkeuren en afwijzen', function () {
     cy.contains('Log out').click();
 
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('manager2@geoprofs.test');
+    cy.get('#rol').select('manager');
+    cy.get('#email').clear().type('manager2@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -263,14 +276,15 @@ describe('Test scenario: Verlof goedkeuren en afwijzen', function () {
 
   it('Goedkeuren-8: Manager van een andere afdeling wijst af', function () {
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('test@geoprofs.test');
+    cy.get('#rol').select('werknemer');
+    cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
 
     cy.visit('http://localhost:8000/verlof-aanvragen');
-    cy.get('input[type="date"]').eq(0).type('2026-12-14');
-    cy.get('input[type="date"]').eq(1).type('2026-12-16');
+    cy.get('input[type="date"]').eq(0).type('2026-12-21');
+    cy.get('input[type="date"]').eq(1).type('2026-12-23');
     cy.get('textarea').type('Goedkeuren-8');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/mijn-aanvragen');
@@ -283,7 +297,8 @@ describe('Test scenario: Verlof goedkeuren en afwijzen', function () {
     cy.contains('Log out').click();
 
     cy.visit('http://localhost:8000/login.html');
-    cy.get('#email').type('manager2@geoprofs.test');
+    cy.get('#rol').select('manager');
+    cy.get('#email').clear().type('manager2@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
