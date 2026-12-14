@@ -108,7 +108,6 @@ function SaldoKaart({
     );
 }
 
-feature/ongeoorloofde-afwezigheid
 export default function Dashboard({
     jaar,
     totaal,
@@ -124,8 +123,8 @@ export default function Dashboard({
     const { props } = usePage<PagePropsWithAuth>();
     const user = props.auth?.user;
     const rolWaarde = (user?.role ?? user?.rol ?? '').toLowerCase();
-    const isManagerViaAuth = Boolean(user?.is_manager) || rolWaarde.includes('manager');
-dev
+    const isManagerViaAuth =
+        Boolean(user?.is_manager) || rolWaarde.includes('manager');
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
@@ -154,11 +153,11 @@ dev
                             </Link>
                         </Button>
 
-                        {isManager && (
-                            <Button asChild variant="outline">
-                                <Link href="/verlof-goedkeuren">Verlof goedkeuren</Link>
-                            </Button>
-                        )}
+                        {isManagerViaAuth && (
+    <Button asChild variant="outline">
+        <Link href="/verlof-goedkeuren">Verlof goedkeuren</Link>
+    </Button>
+)}
 
                         <Button asChild variant="outline">
                             <Link href="/team-aanvragen">
