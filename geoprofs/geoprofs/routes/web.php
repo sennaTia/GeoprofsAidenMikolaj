@@ -86,9 +86,17 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::post('/inloggen', function (Request $request) {
+    $sleutel = 'inloggen:' . strtolower((string) $request->input('email')) . '|' . $request->ip();
+
+    if (RateLimiter::tooManyAttempts($sleutel, 5)) {
+        return redirect('/login.html?fout=1');
+    }
+
     $credentials = $request->only('email', 'password');
 
     if (! Auth::attempt($credentials)) {
+        RateLimiter::hit($sleutel, 60);
+
         return redirect('/login.html?fout=1');
     }
 
@@ -106,10 +114,12 @@ Route::post('/inloggen', function (Request $request) {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        RateLimiter::hit($sleutel, 60);
 
         return redirect('/login.html?fout=1');
     }
 
+    RateLimiter::clear($sleutel);
     $request->session()->regenerate();
 
     return redirect()->route('dashboard');

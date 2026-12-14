@@ -3,7 +3,7 @@ describe('Test scenario: Verlofsaldo', function () {
   it('Saldo-1: Saldo bekijken op het dashboard', function () {
     cy.visit('http://localhost:8000/login.html');
     cy.get('#rol').select('werknemer');
-    cy.get('#email').type('test@geoprofs.test');
+   cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
 
@@ -18,7 +18,7 @@ describe('Test scenario: Verlofsaldo', function () {
   it('Saldo-2: Verlofsaldo opvragen', function () {
     cy.visit('http://localhost:8000/login.html');
     cy.get('#rol').select('werknemer');
-    cy.get('#email').type('test@geoprofs.test');
+   cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -34,21 +34,23 @@ describe('Test scenario: Verlofsaldo', function () {
   it('Saldo-3: Nieuwe aanvraag telt mee bij in behandeling', function () {
     cy.visit('http://localhost:8000/login.html');
     cy.get('#rol').select('werknemer');
-    cy.get('#email').type('test@geoprofs.test');
+   cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
 
-    cy.contains('p', 'In behandeling').parent().find('.text-3xl').invoke('text').then(function (voor) {
-      cy.visit('http://localhost:8000/verlof-aanvragen');
-      cy.get('input[type="date"]').eq(0).type('2026-12-28');
-      cy.get('input[type="date"]').eq(1).type('2026-12-30');
-      cy.get('textarea').type('Saldo-3');
-      cy.get('button[type="submit"]').click();
-      cy.url().should('eq', 'http://localhost:8000/mijn-aanvragen');
+    cy.contains('p', 'In behandeling').parent().find('.text-3xl').invoke('text').as('voor', { type: 'static' });
 
-      cy.visit('http://localhost:8000/dashboard');
+    cy.visit('http://localhost:8000/verlof-aanvragen');
+    cy.get('input[type="date"]').eq(0).type('2026-12-28');
+    cy.get('input[type="date"]').eq(1).type('2026-12-30');
+    cy.get('textarea').type('Saldo-3');
+    cy.get('button[type="submit"]').click();
+    cy.url().should('eq', 'http://localhost:8000/mijn-aanvragen');
 
+    cy.visit('http://localhost:8000/dashboard');
+
+    cy.get('@voor').then(function (voor) {
       cy.contains('p', 'In behandeling').parent().find('.text-3xl').invoke('text').then(function (na) {
         expect(parseFloat(na.replace(/\./g, '').replace(',', '.'))).to.eq(parseFloat(voor.replace(/\./g, '').replace(',', '.')) + 3);
       });
@@ -58,7 +60,7 @@ describe('Test scenario: Verlofsaldo', function () {
   it('Saldo-4: Saldo daalt na goedkeuring', function () {
     cy.visit('http://localhost:8000/login.html');
     cy.get('#rol').select('werknemer');
-    cy.get('#email').type('test@geoprofs.test');
+   cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -66,8 +68,8 @@ describe('Test scenario: Verlofsaldo', function () {
     cy.request('http://localhost:8000/verlofsaldo').its('body.remaining_days').as('voor');
 
     cy.visit('http://localhost:8000/verlof-aanvragen');
-    cy.get('input[type="date"]').eq(0).type('2026-12-14');
-    cy.get('input[type="date"]').eq(1).type('2026-12-16');
+    cy.get('input[type="date"]').eq(0).type('2026-12-21');
+    cy.get('input[type="date"]').eq(1).type('2026-12-23');
     cy.get('textarea').type('Saldo-4');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/mijn-aanvragen');
@@ -76,12 +78,11 @@ describe('Test scenario: Verlofsaldo', function () {
       cy.wrap(id).as('aanvraagId');
     });
 
-    cy.get('[data-sidebar="footer"] [data-sidebar="menu-button"]').click();
-    cy.contains('Log out').click();
+    cy.clearCookies();
 
     cy.visit('http://localhost:8000/login.html');
     cy.get('#rol').select('manager');
-    cy.get('#email').type('manager@geoprofs.test');
+   cy.get('#email').clear().type('manager@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -96,12 +97,11 @@ describe('Test scenario: Verlofsaldo', function () {
       });
     });
 
-    cy.get('[data-sidebar="footer"] [data-sidebar="menu-button"]').click();
-    cy.contains('Log out').click();
+    cy.clearCookies();
 
     cy.visit('http://localhost:8000/login.html');
     cy.get('#rol').select('werknemer');
-    cy.get('#email').type('test@geoprofs.test');
+   cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -114,7 +114,7 @@ describe('Test scenario: Verlofsaldo', function () {
   it('Saldo-5: Saldo blijft gelijk na afwijzing', function () {
     cy.visit('http://localhost:8000/login.html');
     cy.get('#rol').select('werknemer');
-    cy.get('#email').type('test@geoprofs.test');
+   cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -132,12 +132,11 @@ describe('Test scenario: Verlofsaldo', function () {
       cy.wrap(id).as('aanvraagId');
     });
 
-    cy.get('[data-sidebar="footer"] [data-sidebar="menu-button"]').click();
-    cy.contains('Log out').click();
+    cy.clearCookies();
 
     cy.visit('http://localhost:8000/login.html');
     cy.get('#rol').select('manager');
-    cy.get('#email').type('manager@geoprofs.test');
+   cy.get('#email').clear().type('manager@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -152,12 +151,11 @@ describe('Test scenario: Verlofsaldo', function () {
       });
     });
 
-    cy.get('[data-sidebar="footer"] [data-sidebar="menu-button"]').click();
-    cy.contains('Log out').click();
+    cy.clearCookies();
 
     cy.visit('http://localhost:8000/login.html');
     cy.get('#rol').select('werknemer');
-    cy.get('#email').type('test@geoprofs.test');
+   cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -170,7 +168,7 @@ describe('Test scenario: Verlofsaldo', function () {
   it('Saldo-6: Saldo opvragen voor een jaar zonder saldo', function () {
     cy.visit('http://localhost:8000/login.html');
     cy.get('#rol').select('werknemer');
-    cy.get('#email').type('test@geoprofs.test');
+   cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
@@ -199,7 +197,7 @@ describe('Test scenario: Verlofsaldo', function () {
   it('Saldo-8: Saldo van een collega opvragen', function () {
     cy.visit('http://localhost:8000/login.html');
     cy.get('#rol').select('werknemer');
-    cy.get('#email').type('test@geoprofs.test');
+   cy.get('#email').clear().type('test@geoprofs.test');
     cy.get('#wachtwoord').type('Welkom123!');
     cy.get('button[type="submit"]').click();
     cy.url().should('eq', 'http://localhost:8000/dashboard');
