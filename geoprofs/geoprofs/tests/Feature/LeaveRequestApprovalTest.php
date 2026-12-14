@@ -1,13 +1,25 @@
 <?php
 
+use App\Models\Department;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 it('zet 5 aanvragen in één bulk-actie allemaal op goedgekeurd', function () {
-    $manager = User::factory()->create(['role' => 'manager']);
-    $werknemer = User::factory()->create(['role' => 'werknemer']);
+    $afdeling = Department::create([
+    'name' => 'Testafdeling',
+]);
+
+$manager = User::factory()->create([
+    'role' => 'manager',
+    'department_id' => $afdeling->id,
+]);
+
+$werknemer = User::factory()->create([
+    'role' => 'werknemer',
+    'department_id' => $afdeling->id,
+]);
     $werknemer->leaveBalances()->create(['year' => 2027, 'total_days' => 25]);
 
     $aanvragen = collect(range(1, 5))->map(fn ($i) => $werknemer->leaveRequests()->create([
@@ -20,6 +32,7 @@ it('zet 5 aanvragen in één bulk-actie allemaal op goedgekeurd', function () {
     $response = $this->actingAs($manager)->post('/verlofaanvragen/bulk-goedkeuren', [
         'leave_request_ids' => $aanvragen->pluck('id')->toArray(),
     ]);
+
 
     $response->assertStatus(200);
     expect($response->json('goedgekeurd'))->toHaveCount(5);
@@ -47,8 +60,19 @@ it('weigert dat een werknemer zijn eigen aanvraag goedkeurt', function () {
 });
 
 it('laat een individuele goedkeuring de rest van de aanvragen ongemoeid', function () {
-    $manager = User::factory()->create(['role' => 'manager']);
-    $werknemer = User::factory()->create(['role' => 'werknemer']);
+    $afdeling = Department::create([
+    'name' => 'Testafdeling',
+]);
+
+$manager = User::factory()->create([
+    'role' => 'manager',
+    'department_id' => $afdeling->id,
+]);
+
+$werknemer = User::factory()->create([
+    'role' => 'werknemer',
+    'department_id' => $afdeling->id,
+]);
     $werknemer->leaveBalances()->create(['year' => 2027, 'total_days' => 25]);
 
     $aanvraag1 = $werknemer->leaveRequests()->create([
@@ -65,7 +89,9 @@ it('laat een individuele goedkeuring de rest van de aanvragen ongemoeid', functi
         'status' => 'in_behandeling',
     ]);
 
-    $this->actingAs($manager)->post("/verlofaanvragen/{$aanvraag1->id}/goedkeuren");
+    $response = $this->actingAs($manager)
+        ->post("/verlofaanvragen/{$aanvraag1->id}/goedkeuren");
+
 
     expect($aanvraag1->refresh()->status)->toBe('goedgekeurd');
     expect($aanvraag2->refresh()->status)->toBe('in_behandeling');
