@@ -85,7 +85,7 @@ Route::post('/inloggen', function (Request $request) {
     $credentials = $request->only('email', 'password');
 
     if (! Auth::attempt($credentials)) {
-        return redirect('/login.html');
+        return redirect('/login.html?fout=1');
     }
 
     $user = Auth::user();
@@ -103,7 +103,7 @@ Route::post('/inloggen', function (Request $request) {
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/login.html');
+        return redirect('/login.html?fout=1');
     }
 
     $request->session()->regenerate();
